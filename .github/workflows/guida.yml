@@ -1,0 +1,30 @@
+name: Guida del mattino
+on:
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: "guida (8:15) oppure sprone (8:30)"
+        default: "guida"
+      prova:
+        description: "Prova senza mandare niente su Telegram (1 = sì)"
+        default: "1"
+concurrency:
+  group: guida
+  cancel-in-progress: false
+jobs:
+  guida:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Manda la guida su Telegram
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TIPO: ${{ github.event.inputs.tipo }}
+          DRY_RUN: ${{ github.event.inputs.prova }}
+        run: python guida_mattino.py
